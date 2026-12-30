@@ -28,7 +28,7 @@ h1{font-size:28px;font-weight:700;color:white;margin-bottom:8px;letter-spacing:-
 .info-section{margin-bottom:32px}
 .info-title{font-size:18px;font-weight:600;color:#1a1a1a;margin-bottom:16px}
 .info-text{font-size:15px;color:#6b7280;line-height:1.6;margin-bottom:12px}
-.features{margin-top:24px}
+.features{margin:24px 0}
 .feature{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6}
 .feature:last-child{border-bottom:none}
 .feature-icon{width:20px;height:20px;flex-shrink:0;margin-top:2px}
@@ -68,44 +68,43 @@ h1{font-size:28px;font-weight:700;color:white;margin-bottom:8px;letter-spacing:-
 </div>
 <div class="info-section">
 <h2 class="info-title">What's Next?</h2>
-<p class="info-text">Your Design System Sync Pro subscription is now active. Return to Figma to start using your unlimited features.</p>
+<p class="info-text">Your Design System Sync <span id="planName"></span>subscription is now active. Return to Figma to start using it.</p>
 </div>
-<div class="features">
-<div class="feature">
-<svg class="feature-icon" viewBox="0 0 20 20" fill="none">
-<circle cx="10" cy="10" r="8" stroke="#0066ff" stroke-width="2" fill="none"/>
-<path d="M9 6h2v5H9V6zm0 6h2v2H9v-2z" fill="#0066ff"/>
-</svg>
-<div>
-<div class="feature-text">Unlimited Scans</div>
-<div class="feature-description">Scan variables and components without limits</div>
-</div>
-</div>
-<div class="feature">
-<svg class="feature-icon" viewBox="0 0 20 20" fill="none">
-<path d="M4 4h12v2H4V4zm0 5h12v2H4V9zm0 5h12v2H4v-2z" fill="#0066ff"/>
-</svg>
-<div>
-<div class="feature-text">Export Anywhere</div>
-<div class="feature-description">Export to GitHub, Bitbucket, and more</div>
-</div>
-</div>
-<div class="feature">
-<svg class="feature-icon" viewBox="0 0 20 20" fill="none">
-<path d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9v-2h2v2zm0-3H9V6h2v4z" fill="#0066ff"/>
-</svg>
-<div>
-<div class="feature-text">Priority Support</div>
-<div class="feature-description">Get help when you need it</div>
-</div>
-</div>
-</div>
+<div class="features" id="features"></div>
 <button class="button" onclick="closeWindow()">Go to Figma and Close This Window</button>
 </div>
 </div>
 <script>
-// Get session_id from URL parameters
 const urlParams = new URLSearchParams(window.location.search);
+
+// What was bought. Unknown or missing (older links): only what every plan has.
+const EVERY = [
+  ['Unlimited Scans', 'Scan variables and components without limits'],
+  ['Export Anywhere', 'Export to GitHub, Bitbucket, and more'],
+];
+const PLANS = {
+  pro: ['Pro', [...EVERY, ['AI Code Generation', 'Code that uses your own tokens']]],
+  studio: ['Studio', [...EVERY, ['Several Devices', 'Your team code is in My Account, inside the plugin'], ['Priority Support', 'Get help within 24 hours']]],
+  team: ['Team', [
+    ['Documentation Site', 'Open the Docs tab in the plugin to publish your design system'],
+    ['AI Guides', 'AI drafts each guide from your component, and you approve it'],
+    ['Your Whole Team', 'Colleagues join with the team code in My Account, inside the plugin'],
+    ['Everything in Studio', 'Unlimited scans and exports, AI code generation and priority support'],
+  ]],
+};
+const asked = urlParams.get('plan');
+const [planName, features] = Object.hasOwn(PLANS, asked) ? PLANS[asked] : ['', EVERY];
+if (planName) document.getElementById('planName').textContent = planName + ' ';
+for (const [title, text] of features) {
+  const row = document.createElement('div');
+  row.className = 'feature';
+  row.innerHTML = '<svg class="feature-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10l4 4 8-9" stroke="#0066ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="feature-text"></div><div class="feature-description"></div></div>';
+  row.querySelector('.feature-text').textContent = title;
+  row.querySelector('.feature-description').textContent = text;
+  document.getElementById('features').append(row);
+}
+
+// Get session_id from URL parameters
 const sessionId = urlParams.get('session_id');
 
 // Fetch invoice ID from Stripe session
